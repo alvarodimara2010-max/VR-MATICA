@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VR METICA - Math Arena</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['Share Tech Mono', 'monospace'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'bounce-slow': 'bounce 2s infinite',
+                        'ping-once': 'ping 0.5s cubic-bezier(0, 0, 0.2, 1) 1',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at center, #1e1b4b 0%, #0f172a 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .glassmorphism {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glow-green {
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.4);
+        }
+        .glow-red {
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+        }
+        .glow-blue {
+            box-shadow: 0 0 25px rgba(59, 130, 246, 0.5);
+        }
+        /* Kustom scrollbar untuk papan peringkat */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.3);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.5);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.8);
+        }
+    </style>
+</head>
+<body class="text-white flex items-center justify-center p-3 sm:p-6 antialiased">
+
+    <!-- Kontainer Utama Permainan -->
+    <main class="w-full max-w-lg mx-auto relative z-10">
+        
+        <!-- SCREEN 1: HOME SCREEN -->
+        <section id="screen-home" class="glassmorphism rounded-3xl p-6 sm:p-8 shadow-2xl transition-all duration-300 transform scale-100 opacity-100 flex flex-col justify-between">
+            <div>
+                <!-- Header Logo & Title -->
+                <div class="text-center mb-6">
+                    <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-tr from-indigo-500 to-purple-500 shadow-lg glow-blue mb-4 animate-bounce-slow">
+                        <i class="fa-solid fa-vr-cardboard text-4xl text-white"></i>
+                    </div>
+                    <h1 class="text-4xl font-extrabold tracking-wider bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400 bg-clip-text text-transparent font-mono">
+                        VR METICA
+                    </h1>
+                    <p class="text-slate-400 text-sm mt-1">Uji Kecepatan & Ketepatan Berhitungmu!</p>
+                </div>
+
+                <!-- Pemilihan Mode Permainan -->
+                <div class="mb-6">
+                    <label class="block text-xs font-bold text-indigo-300 uppercase tracking-widest mb-2"><i class="fa-solid fa-gamepad mr-1"></i> Pilih Operasi Matematika</label>
+                    <div class="grid grid-cols-5 gap-2" id="operation-selector">
+                        <button onclick="selectOperation('add')" id="btn-op-add" class="op-btn p-3 rounded-xl bg-slate-800 border border-slate-700 hover:border-indigo-500 transition-all flex flex-col items-center gap-1 group active:scale-95" title="Penjumlahan">
+                            <i class="fa-solid fa-plus text-xl text-green-400 group-hover:scale-110 transition-transform"></i>
+                            <span class="text-[10px] text-slate-400 group-hover:text-white">Tambah</span>
+                        </button>
+                        <button onclick="selectOperation('sub')" id="btn-op-sub" class="op-btn p-3 rounded-xl bg-slate-800 border border-slate-700 hover:border-indigo-500 transition-all flex flex-col items-center gap-1 group active:scale-95" title="Pengurangan">
+                            <i class="fa-solid fa-minus text-xl text-red-400 group-hover:scale-110 transition-transform"></i>
+                            <span class="text-[10px] text-slate-400 group-hover:text-white">Kurang</span>
+                        </button>
+                        <button onclick="selectOperation('mul')" id="btn-op-mul" class="op-btn p-3 rounded-xl bg-slate-800 border border-slate-700 hover:border-indigo-500 transition-all flex flex-col items-center gap-1 group active:scale-95" title="Perkalian">
+                            <i class="fa-solid fa-xmark text-xl text-yellow-400 group-hover:scale-110 transition-transform"></i>
+                            <span class="text-[10px] text-slate-400 group-hover:text-white">Kali</span>
+                        </button>
+                        <button onclick="selectOperation('div')" id="btn-op-div" class="op-btn p-3 rounded-xl bg-slate-800 border border-slate-700 hover:border-indigo-500 transition-all flex flex-col items-center gap-1 group active:scale-95" title="Pembagian">
+                            <i class="fa-solid fa-divide text-xl text-blue-400 group-hover:scale-110 transition-transform"></i>
+                            <span class="text-[10px] text-slate-400 group-hover:text-white">Bagi</span>
+                        </button>
+                        <button onclick="selectOperation('mix')" id="btn-op-mix" class="op-btn p-3 rounded-xl bg-slate-800 border border-slate-700 hover:border-indigo-500 transition-all flex flex-col items-center gap-1 group active:scale-95" title="Campuran">
+                            <i class="fa-solid fa-shuffle text-xl text-purple-400 group-hover:scale-110 transition-transform"></i>
+                            <span class="text-[10px] text-slate-400 group-hover:text-white">Acak</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pilihan Tingkat Kesulitan -->
+                <div class="mb-6">
+                    <label class="block text-xs font-bold text-indigo-300 uppercase tracking-widest mb-2"><i class="fa-solid fa-gauge-high mr-1"></i> Pilih Kesulitan</label>
+                    <div class="grid grid-cols-3 gap-2" id="difficulty-selector">
+                        <button onclick="selectDifficulty('easy')" id="btn-diff-easy" class="diff-btn py-2.5 px-3 rounded-xl bg-slate-800 border border-slate-700 hover:border-green-500 transition-all text-sm font-semibold text-slate-300 active:scale-95">
+                            <span class="text-green-400">●</span> Mudah
+                        </button>
+                        <button onclick="selectDifficulty('medium')" id="btn-diff-medium" class="diff-btn py-2.5 px-3 rounded-xl bg-slate-800 border border-slate-700 hover:border-yellow-500 transition-all text-sm font-semibold text-slate-300 active:scale-95">
+                            <span class="text-yellow-400">●</span> Sedang
+                        </button>
+                        <button onclick="selectDifficulty('hard')" id="btn-diff-hard" class="diff-btn py-2.5 px-3 rounded-xl bg-slate-800 border border-slate-700 hover:border-red-500 transition-all text-sm font-semibold text-slate-300 active:scale-95">
+                            <span class="text-red-400">●</span> Sulit
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tipe Mode Bermain -->
+                <div class="mb-8">
+                    <label class="block text-xs font-bold text-indigo-300 uppercase tracking-widest mb-2"><i class="fa-solid fa-hourglass mr-1"></i> Mode Bermain</label>
+                    <div class="grid grid-cols-2 gap-3" id="mode-selector">
+                        <button onclick="selectGameMode('time')" id="btn-mode-time" class="mode-btn p-4 rounded-xl bg-slate-800 border border-slate-700 text-left transition-all hover:border-indigo-500 active:scale-95 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-indigo-500/15 flex items-center justify-center text-indigo-400">
+                                <i class="fa-solid fa-stopwatch text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-sm text-white">Time Attack</h3>
+                                <p class="text-[10px] text-slate-400">Selesaikan soal sebanyak mungkin dalam 45 detik!</p>
+                            </div>
+                        </button>
+                        <button onclick="selectGameMode('survival')" id="btn-mode-survival" class="mode-btn p-4 rounded-xl bg-slate-800 border border-slate-700 text-left transition-all hover:border-indigo-500 active:scale-95 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-rose-500/15 flex items-center justify-center text-rose-400">
+                                <i class="fa-solid fa-heart text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-sm text-white">Survival</h3>
+                                <p class="text-[10px] text-slate-400">Kesempatan terbatas. Hanya punya 3 Nyawa!</p>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tombol Navigasi Bawah -->
+            <div class="flex flex-col gap-3">
+                <button onclick="startGame()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-600 hover:from-blue-600 hover:via-indigo-600 hover:to-purple-700 font-extrabold text-lg text-white tracking-wider transition-all duration-300 transform active:scale-[0.98] shadow-lg hover:shadow-indigo-500/30 glow-blue">
+                    MULAI PERMAINAN <i class="fa-solid fa-play ml-2"></i>
+                </button>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="openLeaderboard()" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 transition-colors border border-slate-700 text-sm font-semibold flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-trophy text-yellow-400"></i> Papan Peringkat
+                    </button>
+                    <button onclick="toggleAudio()" id="btn-toggle-audio" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 transition-colors border border-slate-700 text-sm font-semibold flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-volume-high text-indigo-400" id="audio-icon"></i> Suara: Aktif
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 2: GAMEPLAY SCREEN (Hidden by default) -->
+        <section id="screen-game" class="hidden glassmorphism rounded-3xl p-6 shadow-2xl transition-all duration-300 transform scale-95 opacity-0 flex flex-col justify-between">
+            <!-- Game HUD / Stats Header -->
+            <div class="flex items-center justify-between mb-4 pb-4 border-b border-slate-800">
+                <!-- Kiri: Skor & Combo -->
+                <div class="flex items-center gap-4">
+                    <div>
+                        <div class="text-xs text-slate-400 uppercase tracking-widest font-semibold">Skor</div>
+                        <div class="text-3xl font-bold font-mono text-indigo-400" id="game-score">0000</div>
+                    </div>
+                    <div id="combo-badge-container" class="opacity-0 transition-all scale-75">
+                        <span class="inline-flex items-center gap-1 bg-yellow-500/20 border border-yellow-500/40 text-yellow-400 px-2.5 py-1 rounded-lg text-xs font-bold animate-pulse">
+                            <i class="fa-solid fa-fire"></i> <span id="game-combo">Combo x2</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Kanan: Status Timer / Lives -->
+                <div class="text-right">
+                    <!-- Tampilan Waktu (Time Attack) -->
+                    <div id="hud-timer-container">
+                        <div class="text-xs text-slate-400 uppercase tracking-widest font-semibold flex items-center justify-end gap-1">
+                            <i class="fa-regular fa-clock"></i> Sisa Waktu
+                        </div>
+                        <div class="text-3xl font-bold font-mono text-emerald-400" id="game-timer">45s</div>
+                    </div>
+                    <!-- Tampilan Nyawa (Survival) -->
+                    <div id="hud-lives-container" class="hidden">
+                        <div class="text-xs text-slate-400 uppercase tracking-widest font-semibold mb-1">Nyawa</div>
+                        <div class="flex gap-1.5 justify-end" id="game-lives">
+                            <i class="fa-solid fa-heart text-rose-500 text-xl"></i>
+                            <i class="fa-solid fa-heart text-rose-500 text-xl"></i>
+                            <i class="fa-solid fa-heart text-rose-500 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Bar Sisa Waktu (Untuk Mode Time Attack) -->
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mb-6" id="progress-bar-container">
+                <div id="timer-progress" class="h-full bg-gradient-to-r from-emerald-500 to-indigo-500 transition-all duration-100 ease-linear w-full"></div>
+            </div>
+
+            <!-- Area Pertanyaan -->
+            <div class="flex flex-col items-center justify-center my-6 py-6 px-4 rounded-2xl bg-indigo-950/40 border border-indigo-900/40 relative overflow-hidden min-h-[140px]">
+                <!-- Background dekorasi yang bersinar samar -->
+                <div class="absolute -top-10 -left-10 w-32 h-32 bg-indigo-500/10 rounded-full blur-xl pointer-events-none"></div>
+                <div class="absolute -bottom-10 -right-10 w-32 h-32 bg-purple-500/10 rounded-full blur-xl pointer-events-none"></div>
+
+                <!-- Indikator Jenis Operasi -->
+                <div class="absolute top-3 left-3 flex items-center gap-1.5 bg-slate-800/80 px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wide uppercase text-slate-400 border border-slate-700/50">
+                    <span id="badge-operation">Operasi</span>
+                    <span class="w-1.5 h-1.5 rounded-full" id="badge-operation-color"></span>
+                </div>
+
+                <!-- Pertanyaan utama -->
+                <div class="text-5xl font-extrabold font-mono tracking-wider mt-4 text-center select-none" id="question-text">
+                    12 + 15
+                </div>
+                <div class="text-slate-400 text-xs mt-3 select-none" id="question-tip">Pilih salah satu jawaban yang benar</div>
+            </div>
+
+            <!-- Panel Pilihan Ganda -->
+            <div class="grid grid-cols-2 gap-4 mt-2 mb-4" id="answers-grid">
+                <!-- Tombol pilihan ganda akan di-render menggunakan JavaScript -->
+                <button class="answer-btn p-5 rounded-2xl bg-slate-800 hover:bg-slate-700/80 border border-slate-700 text-xl font-bold font-mono transition-all duration-150 flex items-center justify-center shadow-md active:scale-95">0</button>
+                <button class="answer-btn p-5 rounded-2xl bg-slate-800 hover:bg-slate-700/80 border border-slate-700 text-xl font-bold font-mono transition-all duration-150 flex items-center justify-center shadow-md active:scale-95">0</button>
+                <button class="answer-btn p-5 rounded-2xl bg-slate-800 hover:bg-slate-700/80 border border-slate-700 text-xl font-bold font-mono transition-all duration-150 flex items-center justify-center shadow-md active:scale-95">0</button>
+                <button class="answer-btn p-5 rounded-2xl bg-slate-800 hover:bg-slate-700/80 border border-slate-700 text-xl font-bold font-mono transition-all duration-150 flex items-center justify-center shadow-md active:scale-95">0</button>
+            </div>
+
+            <!-- Kontrol Tambahan Game -->
+            <div class="flex items-center justify-between mt-4 pt-4 border-t border-slate-800 text-xs text-slate-400">
+                <button onclick="quitGame()" class="py-2 px-3 rounded-lg bg-slate-800 hover:bg-rose-950/40 hover:text-rose-400 border border-slate-700 hover:border-rose-900/50 transition-all font-semibold flex items-center gap-1">
+                    <i class="fa-solid fa-arrow-left"></i> Keluar
+                </button>
+                <div class="text-[11px] italic" id="game-info-bottom">
+                    Pertanyaan Ke: <span class="font-bold text-white font-mono" id="question-index">1</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 3: GAME OVER SCREEN (Hidden by default) -->
+        <section id="screen-gameover" class="hidden glassmorphism rounded-3xl p-6 sm:p-8 shadow-2xl transition-all duration-300 transform scale-95 opacity-0 text-center flex flex-col justify-between">
+            <div>
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-rose-500/10 border border-rose-500/20 mb-4 text-rose-500">
+                    <i class="fa-solid fa-circle-exclamation text-3xl"></i>
+                </div>
+                <h2 class="text-3xl font-extrabold text-white mb-1 tracking-tight">Permainan Selesai!</h2>
+                <p class="text-slate-400 text-sm mb-6" id="gameover-message">Usaha yang luar biasa! Teruskan belajarmu!</p>
+
+                <!-- Box Hasil Akhir -->
+                <div class="grid grid-cols-2 gap-3 mb-6">
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3">
+                        <div class="text-xs text-slate-400">Skor Akhir</div>
+                        <div class="text-3xl font-bold font-mono text-indigo-400 mt-1" id="final-score">0</div>
+                    </div>
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3">
+                        <div class="text-xs text-slate-400">Benar / Total</div>
+                        <div class="text-2xl font-bold font-mono text-white mt-1.5" id="final-ratio">0/0</div>
+                    </div>
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3">
+                        <div class="text-xs text-slate-400">Combo Maksimum</div>
+                        <div class="text-xl font-bold font-mono text-yellow-400 mt-2" id="final-combo">x0</div>
+                    </div>
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3">
+                        <div class="text-xs text-slate-400">Akurasi</div>
+                        <div class="text-xl font-bold font-mono text-emerald-400 mt-2" id="final-accuracy">0%</div>
+                    </div>
+                </div>
+
+                <!-- Input untuk Papan Peringkat -->
+                <div id="leaderboard-entry-box" class="mb-6 p-4 rounded-xl bg-indigo-950/20 border border-indigo-900/40 text-left">
+                    <label for="player-name" class="block text-xs font-semibold text-indigo-300 mb-1.5"><i class="fa-solid fa-user-pen mr-1"></i> Simpan Rekor Terbaikmu</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="player-name" placeholder="Masukkan nama..." maxlength="12" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-medium">
+                        <button onclick="saveScore()" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-lg text-sm font-bold text-white transition-colors">
+                            Simpan
+                        </button>
+                    </div>
+                    <div id="save-status" class="text-[11px] text-green-400 mt-1.5 hidden"><i class="fa-solid fa-circle-check"></i> Skor Anda berhasil disimpan!</div>
+                </div>
+            </div>
+
+            <!-- Aksi Tombol Game Over -->
+            <div class="flex flex-col gap-2 mt-2">
+                <button onclick="restartGame()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 font-bold text-white tracking-wide transition-all duration-150 shadow-md">
+                    <i class="fa-solid fa-rotate-right mr-1.5"></i> Main Lagi
+                </button>
+                <button onclick="showHomeScreen()" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-semibold text-slate-300 transition-colors">
+                    Kembali Ke Beranda
+                </button>
+            </div>
+        </section>
+
+        <!-- SCREEN 4: LEADERBOARD SCREEN (Hidden by default) -->
+        <section id="screen-leaderboard" class="hidden glassmorphism rounded-3xl p-6 shadow-2xl transition-all duration-300 transform scale-95 opacity-0 flex flex-col justify-between">
+            <div>
+                <!-- Header Leaderboard -->
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
+                    <h2 class="text-2xl font-extrabold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-trophy text-yellow-400 animate-pulse-slow"></i> Papan Skor
+                    </h2>
+                    <button onclick="clearLeaderboard()" class="text-xs text-rose-400 hover:text-rose-300 transition-colors font-medium">
+                        <i class="fa-regular fa-trash-can mr-1"></i> Hapus Semua
+                    </button>
+                </div>
+
+                <!-- Tab Pilihan Mode untuk Leaderboard -->
+                <div class="grid grid-cols-2 gap-2 mb-4 bg-slate-900/60 p-1 rounded-lg">
+                    <button onclick="switchLeaderboardTab('time')" id="tab-lead-time" class="py-1.5 text-xs font-bold rounded-md transition-all bg-indigo-600 text-white">Time Attack</button>
+                    <button onclick="switchLeaderboardTab('survival')" id="tab-lead-survival" class="py-1.5 text-xs font-bold rounded-md transition-all text-slate-400 hover:text-white">Survival</button>
+                </div>
+
+                <!-- List Score Area -->
+                <div class="max-h-[300px] overflow-y-auto pr-1 mb-6 flex flex-col gap-2" id="leaderboard-list">
+                    <!-- Skor akan dimuat secara dinamis oleh JS -->
+                    <div class="flex items-center justify-center py-8 text-slate-500 text-sm">
+                        Belum ada skor yang dicatat. Mulai bermain sekarang!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tombol Kembali -->
+            <button onclick="showHomeScreen()" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-semibold text-slate-300 transition-colors">
+                <i class="fa-solid fa-chevron-left mr-1.5"></i> Kembali ke Menu Utama
+            </button>
+        </section>
+
+    </main>
+
+    <script>
+        /**********************************************************
+         * VR METICA - SYSTEM ENGINE & GAMEPLAY CONTROLLER
+         **********************************************************/
+
+        // Audio System menggunakan Web Audio API (Tanpa File Eksternal)
+        const AudioEngine = {
+            ctx: null,
+            enabled: true,
+            musicInterval: null,
+            musicStep: 0,
+            // Nada chiptune ceria yang berulang (skala C major pentatonik)
+            musicSequence: [
+                261.63, 293.66, 329.63, 392.00, 
+                329.63, 392.00, 440.00, 523.25,
+                440.00, 392.00, 329.63, 293.66,
+                329.63, 261.63, 220.00, 261.63
+            ],
+
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            },
+
+            // Memulai pemutaran musik latar berbentuk loop chiptune retro
+            playMusic() {
+                if (!this.enabled) return;
+                this.init();
+                if (this.musicInterval) return; // Jika sudah menyala, hiraukan
+
+                // Memastikan audio context aktif (menghindari kebijakan pemblokiran browser)
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+
+                this.musicStep = 0;
+                this.musicInterval = setInterval(() => {
+                    if (!this.enabled || !this.ctx) return;
+
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+
+                    osc.type = 'triangle'; // Karakteristik suara retro gelombang segitiga yang lembut
+                    const freq = this.musicSequence[this.musicStep % this.musicSequence.length];
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+
+                    // Volume musik diatur sangat pelan agar tidak menumpuk dengan efek jawaban
+                    gain.gain.setValueAtTime(0.015, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.35);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + 0.35);
+
+                    this.musicStep++;
+                }, 350); // Tempo musik (dalam milidetik per ketukan)
+            },
+
+            // Menghentikan musik latar secara instan
+            stopMusic() {
+                if (this.musicInterval) {
+                    clearInterval(this.musicInterval);
+                    this.musicInterval = null;
+                }
+            },
+
+            // Bunyi klik biasa (Sempurna untuk tombol menu)
+            playClick() {
+                if (!this.enabled) return;
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(350, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(120, this.ctx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.08);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.08);
+            },
+
+            // Bunyi Jawaban Benar (Melodi gembira naik)
+            playCorrect() {
+                if (!this.enabled) return;
+                this.init();
+                
+                // Nada 1
+                let osc1 = this.ctx.createOscillator();
+                let gain1 = this.ctx.createGain();
+                osc1.type = 'triangle';
+                osc1.frequency.setValueAtTime(523.25, this.ctx.currentTime); // C5
+                gain1.gain.setValueAtTime(0.08, this.ctx.currentTime);
+                gain1.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.1);
+                osc1.connect(gain1);
+                gain1.connect(this.ctx.destination);
+                osc1.start();
+                osc1.stop(this.ctx.currentTime + 0.1);
+
+                // Nada 2 (Dengan jeda singkat)
+                setTimeout(() => {
+                    if (!this.enabled) return;
+                    let osc2 = this.ctx.createOscillator();
+                    let gain2 = this.ctx.createGain();
+                    osc2.type = 'triangle';
+                    osc2.frequency.setValueAtTime(659.25, this.ctx.currentTime); // E5
+                    gain2.gain.setValueAtTime(0.08, this.ctx.currentTime);
+                    gain2.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.15);
+                    osc2.connect(gain2);
+                    gain2.connect(this.ctx.destination);
+                    osc2.start();
+                    osc2.stop(this.ctx.currentTime + 0.15);
+                }, 75);
+            },
+
+            // Bunyi Jawaban Salah (Suara buzzer mendesing turun)
+            playWrong() {
+                if (!this.enabled) return;
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, this.ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(80, this.ctx.currentTime + 0.25);
+                gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.25);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.25);
+            },
+
+            // Nada Combo khusus yang semakin tinggi seiring naiknya streak
+            playCombo(streak) {
+                if (!this.enabled) return;
+                this.init();
+                const baseFreq = 440 + (streak * 40); // Naikkan frekuensi per combo streak
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(baseFreq, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.5, this.ctx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.15);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.15);
+            },
+
+            // Bunyi Waktu Berakhir (Game Over)
+            playGameOver() {
+                if (!this.enabled) return;
+                this.init();
+                const osc1 = this.ctx.createOscillator();
+                const osc2 = this.ctx.createOscillator();
+                const gain1 = this.ctx.createGain();
+                const gain2 = this.ctx.createGain();
+                
+                osc1.type = 'sawtooth';
+                osc1.frequency.setValueAtTime(330, this.ctx.currentTime); // E4
+                osc1.frequency.linearRampToValueAtTime(110, this.ctx.currentTime + 0.5);
+                gain1.gain.setValueAtTime(0.08, this.ctx.currentTime);
+                gain1.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.5);
+                osc1.connect(gain1);
+                gain1.connect(this.ctx.destination);
+                
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(325, this.ctx.currentTime); // Discordant frequency
+                osc2.frequency.linearRampToValueAtTime(105, this.ctx.currentTime + 0.55);
+                gain2.gain.setValueAtTime(0.08, this.ctx.currentTime);
+                gain2.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.55);
+                osc2.connect(gain2);
+                gain2.connect(this.ctx.destination);
+
+                osc1.start();
+                osc2.start();
+                osc1.stop(this.ctx.currentTime + 0.5);
+                osc2.stop(this.ctx.currentTime + 0.55);
+            }
+        };
+
+        // Konfigurasi Game State
+        const GameState = {
+            selectedOperation: 'add', // add, sub, mul, div, mix
+            selectedDifficulty: 'easy', // easy, medium, hard
+            selectedGameMode: 'time', // time, survival
+            
+            score: 0,
+            combo: 0,
+            maxCombo: 0,
+            correctCount: 0,
+            totalAnswered: 0,
+            
+            timeLeft: 45, // Untuk mode Time Attack
+            maxTime: 45,
+            lives: 3, // Untuk mode Survival
+            
+            currentQuestion: {
+                num1: 0,
+                num2: 0,
+                operation: '+',
+                correctAnswer: 0,
+                choices: []
+            },
+            
+            timerInterval: null,
+            leaderboardActiveTab: 'time'
+        };
+
+        // Mapping Data Operasi
+        const OperationsMap = {
+            add: { symbol: '+', name: 'Penjumlahan', color: 'bg-green-500' },
+            sub: { symbol: '-', name: 'Pengurangan', color: 'bg-red-500' },
+            mul: { symbol: '×', name: 'Perkalian', color: 'bg-yellow-500' },
+            div: { symbol: '÷', name: 'Pembagian', color: 'bg-blue-500' },
+            mix: { symbol: '?', name: 'Campuran', color: 'bg-purple-500' }
+        };
+
+        // Transisi Screen Helper
+        function changeScreen(fromScreenId, toScreenId) {
+            const fromScreen = document.getElementById(fromScreenId);
+            const toScreen = document.getElementById(toScreenId);
+            
+            // Fade out
+            fromScreen.classList.remove('scale-100', 'opacity-100');
+            fromScreen.classList.add('scale-95', 'opacity-0');
+            
+            setTimeout(() => {
+                fromScreen.classList.add('hidden');
+                toScreen.classList.remove('hidden');
+                
+                // Force layout reflow
+                toScreen.offsetHeight; 
+                
+                // Fade in
+                toScreen.classList.remove('scale-95', 'opacity-0');
+                toScreen.classList.add('scale-100', 'opacity-100');
+            }, 200);
+        }
+
+        // Toggle Audio Pengaturan
+        function toggleAudio() {
+            AudioEngine.enabled = !AudioEngine.enabled;
+            const btn = document.getElementById('btn-toggle-audio');
+            const icon = document.getElementById('audio-icon');
+            
+            if (AudioEngine.enabled) {
+                btn.classList.remove('text-slate-400');
+                btn.innerHTML = `<i class="fa-solid fa-volume-high text-indigo-400" id="audio-icon"></i> Suara: Aktif`;
+                AudioEngine.playClick();
+                
+                // Jika sedang di dalam permainan, lanjutkan musiknya
+                const isPlaying = !document.getElementById('screen-game').classList.contains('hidden');
+                if (isPlaying) {
+                    AudioEngine.playMusic();
+                }
+            } else {
+                btn.innerHTML = `<i class="fa-solid fa-volume-xmark text-slate-500" id="audio-icon"></i> Suara: Mati`;
+                AudioEngine.stopMusic();
+            }
+        }
+
+        // Setup Selector pada Halaman Menu Utama
+        function selectOperation(op) {
+            GameState.selectedOperation = op;
+            AudioEngine.playClick();
+            
+            document.querySelectorAll('.op-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-500', 'bg-indigo-950/30', 'ring-2', 'ring-indigo-500/50');
+                btn.classList.add('border-slate-700', 'bg-slate-800');
+            });
+            
+            const activeBtn = document.getElementById(`btn-op-${op}`);
+            activeBtn.classList.remove('border-slate-700', 'bg-slate-800');
+            activeBtn.classList.add('border-indigo-500', 'bg-indigo-950/30', 'ring-2', 'ring-indigo-500/50');
+        }
+
+        function selectDifficulty(diff) {
+            GameState.selectedDifficulty = diff;
+            AudioEngine.playClick();
+            
+            document.querySelectorAll('.diff-btn').forEach(btn => {
+                btn.classList.remove('border-green-500', 'border-yellow-500', 'border-red-500', 'bg-indigo-950/30', 'ring-2');
+                btn.classList.add('border-slate-700', 'bg-slate-800');
+            });
+            
+            const activeBtn = document.getElementById(`btn-diff-${diff}`);
+            activeBtn.classList.remove('border-slate-700', 'bg-slate-800');
+            
+            let colorClass = 'border-green-500 ring-green-500/40';
+            if (diff === 'medium') colorClass = 'border-yellow-500 ring-yellow-500/40';
+            if (diff === 'hard') colorClass = 'border-red-500 ring-red-500/40';
+            
+            activeBtn.classList.add(colorClass.split(' ')[0], 'bg-indigo-950/30', 'ring-2', colorClass.split(' ')[1]);
+        }
+
+        function selectGameMode(mode) {
+            GameState.selectedGameMode = mode;
+            AudioEngine.playClick();
+            
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-500', 'bg-indigo-950/30', 'ring-2', 'ring-indigo-500/30');
+                btn.classList.add('border-slate-700', 'bg-slate-800');
+            });
+            
+            const activeBtn = document.getElementById(`btn-mode-${mode}`);
+            activeBtn.classList.remove('border-slate-700', 'bg-slate-800');
+            activeBtn.classList.add('border-indigo-500', 'bg-indigo-950/30', 'ring-2', 'ring-indigo-500/30');
+        }
+
+        // Pembuatan Soal Berdasarkan Tingkat Kesulitan & Operasi
+        function generateMathQuestion() {
+            let num1 = 0;
+            let num2 = 0;
+            let op = GameState.selectedOperation;
+            
+            // Tangani Mode Campuran
+            if (op === 'mix') {
+                const ops = ['add', 'sub', 'mul', 'div'];
+                op = ops[Math.floor(Math.random() * ops.length)];
+            }
+            
+            const difficulty = GameState.selectedDifficulty;
+            
+            // Rentang angka disesuaikan dengan kesulitan
+            if (op === 'add') {
+                if (difficulty === 'easy') {
+                    num1 = Math.floor(Math.random() * 15) + 1; // 1-15
+                    num2 = Math.floor(Math.random() * 15) + 1;
+                } else if (difficulty === 'medium') {
+                    num1 = Math.floor(Math.random() * 50) + 10; // 10-60
+                    num2 = Math.floor(Math.random() * 50) + 10;
+                } else {
+                    num1 = Math.floor(Math.random() * 200) + 50; // 50-250
+                    num2 = Math.floor(Math.random() * 200) + 50;
+                }
+            } else if (op === 'sub') {
+                if (difficulty === 'easy') {
+                    num1 = Math.floor(Math.random() * 15) + 5; 
+                    num2 = Math.floor(Math.random() * num1); // Hasil tidak boleh minus
+                } else if (difficulty === 'medium') {
+                    num1 = Math.floor(Math.random() * 80) + 20;
+                    num2 = Math.floor(Math.random() * (num1 - 10)) + 5;
+                } else {
+                    num1 = Math.floor(Math.random() * 300) + 100;
+                    num2 = Math.floor(Math.random() * (num1 - 50)) + 10;
+                }
+            } else if (op === 'mul') {
+                if (difficulty === 'easy') {
+                    num1 = Math.floor(Math.random() * 9) + 2; // 2-10
+                    num2 = Math.floor(Math.random() * 9) + 2;
+                } else if (difficulty === 'medium') {
+                    num1 = Math.floor(Math.random() * 12) + 5; // 5-16
+                    num2 = Math.floor(Math.random() * 10) + 2;
+                } else {
+                    num1 = Math.floor(Math.random() * 25) + 10; // 10-35
+                    num2 = Math.floor(Math.random() * 15) + 5;
+                }
+            } else if (op === 'div') {
+                // Pembagian dibalik agar hasilnya bilangan bulat alami yang rapi
+                if (difficulty === 'easy') {
+                    num2 = Math.floor(Math.random() * 7) + 2; // Pembagi 2-8
+                    const multiplier = Math.floor(Math.random() * 8) + 1; // Hasil 1-8
+                    num1 = num2 * multiplier;
+                } else if (difficulty === 'medium') {
+                    num2 = Math.floor(Math.random() * 12) + 3; // Pembagi 3-14
+                    const multiplier = Math.floor(Math.random() * 12) + 3; // Hasil 3-14
+                    num1 = num2 * multiplier;
+                } else {
+                    num2 = Math.floor(Math.random() * 25) + 5; // Pembagi 5-30
+                    const multiplier = Math.floor(Math.random() * 25) + 5; // Hasil 5-30
+                    num1 = num2 * multiplier;
+                }
+            }
+
+            // Hitung jawaban yang benar
+            let correctAnswer = 0;
+            let opSymbol = '+';
+            
+            switch (op) {
+                case 'add': correctAnswer = num1 + num2; opSymbol = '+'; break;
+                case 'sub': correctAnswer = num1 - num2; opSymbol = '-'; break;
+                case 'mul': correctAnswer = num1 * num2; opSymbol = '×'; break;
+                case 'div': correctAnswer = num1 / num2; opSymbol = '÷'; break;
+            }
+
+            // Pembuatan alternatif jawaban pengalih yang masuk akal (mirip nilai aslinya)
+            const choicesSet = new Set();
+            choicesSet.add(correctAnswer);
+
+            while (choicesSet.size < 4) {
+                let devVal = Math.floor(Math.random() * 10) + 1;
+                // Kadang-kadang kurangi, kadang-kadang tambahi hasil aslinya
+                let distractor = Math.random() > 0.5 ? correctAnswer + devVal : correctAnswer - devVal;
+                
+                // Pastikan distractor tidak negatif jika hasil aslinya positif
+                if (correctAnswer >= 0 && distractor < 0) {
+                    distractor = correctAnswer + devVal + 2;
+                }
+                
+                if (distractor !== correctAnswer) {
+                    choicesSet.add(distractor);
+                }
+            }
+
+            // Acak urutan jawaban
+            const choices = Array.from(choicesSet).sort(() => Math.random() - 0.5);
+
+            GameState.currentQuestion = {
+                num1,
+                num2,
+                operation: opSymbol,
+                correctAnswer,
+                choices
+            };
+        }
+
+        // Mulai Siklus Permainan Baru
+        function startGame() {
+            AudioEngine.playClick();
+            
+            // Mengatur Ulang State
+            GameState.score = 0;
+            GameState.combo = 0;
+            GameState.maxCombo = 0;
+            GameState.correctCount = 0;
+            GameState.totalAnswered = 0;
+            
+            // Konfigurasi Mode Spesifik
+            if (GameState.selectedGameMode === 'time') {
+                GameState.timeLeft = GameState.selectedDifficulty === 'easy' ? 45 : (GameState.selectedDifficulty === 'medium' ? 40 : 30);
+                GameState.maxTime = GameState.timeLeft;
+                document.getElementById('hud-timer-container').classList.remove('hidden');
+                document.getElementById('hud-lives-container').classList.add('hidden');
+                document.getElementById('progress-bar-container').classList.remove('hidden');
+            } else {
+                GameState.lives = 3;
+                document.getElementById('hud-timer-container').classList.add('hidden');
+                document.getElementById('hud-lives-container').classList.remove('hidden');
+                document.getElementById('progress-bar-container').classList.add('hidden');
+                updateLivesUI();
+            }
+
+            updateScoreUI();
+            
+            // Tampilkan pertanyaan pertama
+            renderNextQuestion();
+            
+            // Navigasi ke Layar Permainan
+            changeScreen('screen-home', 'screen-game');
+            
+            // Memulai pemutaran musik latar permainan
+            AudioEngine.playMusic();
+            
+            // Reset status input simpan score
+            document.getElementById('save-status').classList.add('hidden');
+            document.getElementById('player-name').value = '';
+            document.getElementById('leaderboard-entry-box').classList.remove('hidden');
+
+            // Mulai Timer jika dalam mode Time Attack
+            clearInterval(GameState.timerInterval);
+            if (GameState.selectedGameMode === 'time') {
+                startTimer();
+            }
+        }
+
+        // Mempersiapkan Pertanyaan Selanjutnya di Layar
+        function renderNextQuestion() {
+            generateMathQuestion();
+            
+            // Render text soal
+            const q = GameState.currentQuestion;
+            document.getElementById('question-text').textContent = `${q.num1} ${q.operation} ${q.num2}`;
+            
+            // Atur Tampilan Badge Operasi
+            const currentOpData = OperationsMap[GameState.selectedOperation === 'mix' ? 'mix' : GameState.selectedOperation];
+            const badgeEl = document.getElementById('badge-operation');
+            const badgeColorEl = document.getElementById('badge-operation-color');
+            
+            badgeEl.textContent = currentOpData.name;
+            badgeColorEl.className = `w-1.5 h-1.5 rounded-full ${currentOpData.color}`;
+            
+            // Atur Info Indeks Soal di Bawah
+            document.getElementById('question-index').textContent = GameState.totalAnswered + 1;
+
+            // Render tombol jawaban
+            const answersGrid = document.getElementById('answers-grid');
+            answersGrid.innerHTML = '';
+            
+            q.choices.forEach((choice, index) => {
+                const btn = document.createElement('button');
+                btn.className = "answer-btn p-5 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 hover:border-indigo-500/50 text-2xl font-bold font-mono transition-all duration-150 flex items-center justify-center shadow-lg active:scale-95 text-slate-100 hover:text-white";
+                btn.textContent = choice;
+                btn.onclick = () => submitAnswer(choice, btn);
+                answersGrid.appendChild(btn);
+            });
+        }
+
+        // Logika Pemeriksaan Jawaban
+        function submitAnswer(chosenValue, clickedButton) {
+            const isCorrect = (chosenValue === GameState.currentQuestion.correctAnswer);
+            GameState.totalAnswered++;
+
+            // Menonaktifkan tombol sementara agar tidak double click
+            document.querySelectorAll('.answer-btn').forEach(btn => btn.disabled = true);
+
+            if (isCorrect) {
+                GameState.correctCount++;
+                GameState.combo++;
+                if (GameState.combo > GameState.maxCombo) {
+                    GameState.maxCombo = GameState.combo;
+                }
+
+                // Hitung Score: Kesulitan memberikan multiplier lebih tinggi
+                let points = 100;
+                if (GameState.selectedDifficulty === 'medium') points = 150;
+                if (GameState.selectedDifficulty === 'hard') points = 200;
+
+                // Combo multiplier bonus
+                let multiplier = 1;
+                if (GameState.combo >= 15) multiplier = 3.0;
+                else if (GameState.combo >= 10) multiplier = 2.5;
+                else if (GameState.combo >= 5) multiplier = 2.0;
+                else if (GameState.combo >= 3) multiplier = 1.5;
+
+                GameState.score += Math.round(points * multiplier);
+
+                // Tambah Bonus Waktu di Mode Time Attack
+                if (GameState.selectedGameMode === 'time') {
+                    const timeBonus = GameState.selectedDifficulty === 'easy' ? 2 : (GameState.selectedDifficulty === 'medium' ? 3 : 4);
+                    GameState.timeLeft = Math.min(GameState.maxTime, GameState.timeLeft + timeBonus);
+                    showFloatingText(`+${timeBonus}s`, 'text-emerald-400', clickedButton);
+                } else {
+                    showFloatingText(`+${Math.round(points * multiplier)}`, 'text-indigo-400', clickedButton);
+                }
+
+                // Mainkan suara dinamis (combo memicu pitch suara lebih tinggi!)
+                if (GameState.combo >= 3) {
+                    AudioEngine.playCombo(GameState.combo);
+                } else {
+                    AudioEngine.playCorrect();
+                }
+
+                // Animasi visual sukses pada tombol
+                clickedButton.classList.remove('bg-slate-800/90', 'border-slate-700/80');
+                clickedButton.classList.add('bg-emerald-600', 'border-emerald-500', 'glow-green');
+
+            } else {
+                // Jawaban Salah
+                GameState.combo = 0;
+                AudioEngine.playWrong();
+
+                // Efek Pengurangan Nyawa atau Waktu
+                if (GameState.selectedGameMode === 'time') {
+                    const penalty = GameState.selectedDifficulty === 'easy' ? 4 : (GameState.selectedDifficulty === 'medium' ? 6 : 8);
+                    GameState.timeLeft = Math.max(0, GameState.timeLeft - penalty);
+                    showFloatingText(`-${penalty}s`, 'text-rose-500', clickedButton);
+                } else {
+                    GameState.lives--;
+                    updateLivesUI();
+                    showFloatingText(`-1 Nyawa`, 'text-rose-500', clickedButton);
+                }
+
+                // Animasi visual kegagalan tombol
+                clickedButton.classList.remove('bg-slate-800/90', 'border-slate-700/80');
+                clickedButton.classList.add('bg-rose-600', 'border-rose-500', 'glow-red');
+
+                // Beri tanda highlight mana jawaban yang benar sesungguhnya
+                document.querySelectorAll('.answer-btn').forEach(btn => {
+                    if (parseInt(btn.textContent) === GameState.currentQuestion.correctAnswer) {
+                        btn.classList.add('border-emerald-500', 'text-emerald-400', 'bg-emerald-950/20');
+                    }
+                });
+            }
+
+            updateScoreUI();
+
+            // Transisi ke Pertanyaan berikutnya setelah jeda visual singkat
+            setTimeout(() => {
+                if (GameState.selectedGameMode === 'survival' && GameState.lives <= 0) {
+                    endGame();
+                } else {
+                    renderNextQuestion();
+                }
+            }, 600);
+        }
+
+        // Tampilkan teks efek melayang saat mendapat/kehilangan poin
+        function showFloatingText(text, colorClass, targetElement) {
+            const rect = targetElement.getBoundingClientRect();
+            const parent = document.body;
+            
+            const el = document.createElement('div');
+            el.className = `fixed z-50 font-extrabold font-mono text-xl pointer-events-none animate-ping-once ${colorClass}`;
+            el.style.left = `${rect.left + rect.width / 2 - 20}px`;
+            el.style.top = `${rect.top - 20}px`;
+            el.textContent = text;
+            
+            parent.appendChild(el);
+            setTimeout(() => el.remove(), 500);
+        }
+
+        // Pengaturan Detak Jam Permainan (Timer Game Loop)
+        function startTimer() {
+            updateTimerUI();
+            
+            GameState.timerInterval = setInterval(() => {
+                GameState.timeLeft--;
+                
+                if (GameState.timeLeft <= 0) {
+                    GameState.timeLeft = 0;
+                    updateTimerUI();
+                    clearInterval(GameState.timerInterval);
+                    endGame();
+                } else {
+                    updateTimerUI();
+                }
+            }, 1000);
+        }
+
+        // Sinkronisasi Data Score & Combo ke Antarmuka
+        function updateScoreUI() {
+            // Animasi perbarui skor
+            const scoreEl = document.getElementById('game-score');
+            scoreEl.textContent = String(GameState.score).padStart(4, '0');
+            
+            // Kelola Badge Combo
+            const comboContainer = document.getElementById('combo-badge-container');
+            const comboText = document.getElementById('game-combo');
+            
+            if (GameState.combo >= 2) {
+                comboText.textContent = `Combo x${GameState.combo}`;
+                comboContainer.classList.remove('opacity-0', 'scale-75');
+                comboContainer.classList.add('opacity-100', 'scale-100');
+            } else {
+                comboContainer.classList.remove('opacity-100', 'scale-100');
+                comboContainer.classList.add('opacity-0', 'scale-75');
+            }
+        }
+
+        // Sinkronisasi Sisa Detik ke Antarmuka Progress Bar
+        function updateTimerUI() {
+            const timerEl = document.getElementById('game-timer');
+            const progressEl = document.getElementById('timer-progress');
+            
+            timerEl.textContent = `${GameState.timeLeft}s`;
+            
+            // Hitung Persentase bar sisa waktu
+            const percent = (GameState.timeLeft / GameState.maxTime) * 100;
+            progressEl.style.width = `${percent}%`;
+            
+            // Ubah warna bar menjadi merah jika kritis (< 10 detik)
+            if (GameState.timeLeft <= 10) {
+                timerEl.classList.remove('text-emerald-400');
+                timerEl.classList.add('text-rose-500', 'animate-pulse');
+                progressEl.classList.remove('from-emerald-500');
+                progressEl.classList.add('from-rose-500');
+            } else {
+                timerEl.classList.remove('text-rose-500', 'animate-pulse');
+                timerEl.classList.add('text-emerald-400');
+                progressEl.classList.remove('from-rose-500');
+                progressEl.classList.add('from-emerald-500');
+            }
+        }
+
+        // Sinkronisasi Nyawa ke Tampilan Hati (Survival)
+        function updateLivesUI() {
+            const container = document.getElementById('game-lives');
+            container.innerHTML = '';
+            
+            for (let i = 0; i < 3; i++) {
+                const icon = document.createElement('i');
+                if (i < GameState.lives) {
+                    icon.className = "fa-solid fa-heart text-rose-500 text-xl transition-all duration-150 transform scale-100";
+                } else {
+                    icon.className = "fa-regular fa-heart text-slate-600 text-xl transition-all duration-150 transform scale-90";
+                }
+                container.appendChild(icon);
+            }
+        }
+
+        // Mengakhiri Sesi Permainan Aktif
+        function endGame() {
+            clearInterval(GameState.timerInterval);
+            AudioEngine.stopMusic(); // Hentikan musik latar
+            AudioEngine.playGameOver();
+            
+            // Konfigurasi Statistik Akhir ke Panel Game Over
+            document.getElementById('final-score').textContent = GameState.score;
+            document.getElementById('final-ratio').textContent = `${GameState.correctCount}/${GameState.totalAnswered}`;
+            document.getElementById('final-combo').textContent = `x${GameState.maxCombo}`;
+            
+            const accuracy = GameState.totalAnswered > 0 ? Math.round((GameState.correctCount / GameState.totalAnswered) * 100) : 0;
+            document.getElementById('final-accuracy').textContent = `${accuracy}%`;
+
+            // Personalisasi Pesan Akhir
+            let message = "Jangan menyerah, ayo latih lagi kemampuan hitung cepatmu!";
+            if (accuracy >= 90 && GameState.score > 1000) {
+                message = "Luar biasa cerdas! Kamu adalah Master VR METICA!";
+            } else if (accuracy >= 70) {
+                message = "Kerja bagus! Kemampuan berhitungmu sudah di atas rata-rata.";
+            } else if (GameState.score > 0) {
+                message = "Permainan yang solid. Latihan terus agar lebih cepat!";
+            }
+            document.getElementById('gameover-message').textContent = message;
+
+            // Navigasi ke Panel Game Over
+            changeScreen('screen-game', 'screen-gameover');
+        }
+
+        // Keluar secara paksa di tengah jalan
+        function quitGame() {
+            AudioEngine.playClick();
+            AudioEngine.stopMusic(); // Hentikan musik latar saat keluar
+            clearInterval(GameState.timerInterval);
+            changeScreen('screen-game', 'screen-home');
+        }
+
+        // Restart Cepat dari Layar Game Over
+        function restartGame() {
+            changeScreen('screen-gameover', 'screen-game');
+            setTimeout(() => {
+                startGame();
+            }, 250);
+        }
+
+        // Kembali ke Beranda Menu Utama
+        function showHomeScreen() {
+            AudioEngine.playClick();
+            const activeScreen = document.querySelector('section:not(.hidden)').id;
+            changeScreen(activeScreen, 'screen-home');
+        }
+
+        /**********************************************************
+         * SISTEM PENYIMPANAN SKOR & PAPAN SKOR LOCALSTORAGE
+         **********************************************************/
+
+        // Simpan skor terbaru ke LocalStorage
+        function saveScore() {
+            const nameInput = document.getElementById('player-name');
+            const name = nameInput.value.trim() || 'Anonim';
+            
+            const newRecord = {
+                name: name,
+                score: GameState.score,
+                difficulty: GameState.selectedDifficulty,
+                accuracy: GameState.totalAnswered > 0 ? Math.round((GameState.correctCount / GameState.totalAnswered) * 100) : 0,
+                date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
+            };
+
+            const key = `vrmetica_leaderboard_${GameState.selectedGameMode}`;
+            let currentLeaderboard = JSON.parse(localStorage.getItem(key)) || [];
+            
+            currentLeaderboard.push(newRecord);
+            // Urutkan berdasarkan skor tertinggi
+            currentLeaderboard.sort((a, b) => b.score - a.score);
+            // Simpan hanya top 15 saja
+            currentLeaderboard = currentLeaderboard.slice(0, 15);
+            
+            localStorage.setItem(key, JSON.stringify(currentLeaderboard));
+            
+            // Perbarui status tampilan
+            AudioEngine.playClick();
+            document.getElementById('leaderboard-entry-box').classList.add('hidden');
+            document.getElementById('save-status').classList.remove('hidden');
+        }
+
+        // Menampilkan Layar Papan Peringkat
+        function openLeaderboard() {
+            AudioEngine.playClick();
+            GameState.leaderboardActiveTab = GameState.selectedGameMode;
+            renderLeaderboardList();
+            changeScreen('screen-home', 'screen-leaderboard');
+        }
+
+        // Ganti Tab pada Leaderboard
+        function switchLeaderboardTab(tab) {
+            AudioEngine.playClick();
+            GameState.leaderboardActiveTab = tab;
+            
+            const tabTime = document.getElementById('tab-lead-time');
+            const tabSurvival = document.getElementById('tab-lead-survival');
+            
+            if (tab === 'time') {
+                tabTime.className = "py-1.5 text-xs font-bold rounded-md transition-all bg-indigo-600 text-white";
+                tabSurvival.className = "py-1.5 text-xs font-bold rounded-md transition-all text-slate-400 hover:text-white";
+            } else {
+                tabTime.className = "py-1.5 text-xs font-bold rounded-md transition-all text-slate-400 hover:text-white";
+                tabSurvival.className = "py-1.5 text-xs font-bold rounded-md transition-all bg-indigo-600 text-white";
+            }
+            
+            renderLeaderboardList();
+        }
+
+        // Render List Data Papan Peringkat
+        function renderLeaderboardList() {
+            const listContainer = document.getElementById('leaderboard-list');
+            listContainer.innerHTML = '';
+            
+            const key = `vrmetica_leaderboard_${GameState.leaderboardActiveTab}`;
+            const records = JSON.parse(localStorage.getItem(key)) || [];
+            
+            if (records.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="flex flex-col items-center justify-center py-12 text-slate-500">
+                        <i class="fa-solid fa-folder-open text-4xl mb-2 text-slate-600"></i>
+                        <p class="text-sm">Belum ada catatan skor.</p>
+                        <p class="text-xs mt-0.5">Jadilah yang pertama mengisi papan skor!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            records.forEach((record, index) => {
+                const item = document.createElement('div');
+                
+                // Styling Khusus Peringkat 1, 2, 3
+                let rankBadge = '';
+                let borderClass = 'border-slate-800 bg-slate-900/40';
+                
+                if (index === 0) {
+                    rankBadge = `<span class="w-6 h-6 rounded-full bg-yellow-500/15 border border-yellow-500/30 text-yellow-500 flex items-center justify-center text-xs font-bold"><i class="fa-solid fa-crown"></i></span>`;
+                    borderClass = 'border-yellow-500/30 bg-yellow-500/5 glow-yellow';
+                } else if (index === 1) {
+                    rankBadge = `<span class="w-6 h-6 rounded-full bg-slate-300/15 border border-slate-300/30 text-slate-300 flex items-center justify-center text-xs font-bold">2</span>`;
+                } else if (index === 2) {
+                    rankBadge = `<span class="w-6 h-6 rounded-full bg-amber-600/15 border border-amber-600/30 text-amber-500 flex items-center justify-center text-xs font-bold">3</span>`;
+                } else {
+                    rankBadge = `<span class="w-6 h-6 text-slate-500 flex items-center justify-center text-xs font-semibold font-mono">${index + 1}</span>`;
+                }
+
+                // Tag kesulitan
+                const diffTag = record.difficulty === 'easy' ? 'Mudah' : (record.difficulty === 'medium' ? 'Sedang' : 'Sulit');
+                const diffColor = record.difficulty === 'easy' ? 'text-green-400 bg-green-500/10' : (record.difficulty === 'medium' ? 'text-yellow-400 bg-yellow-500/10' : 'text-red-400 bg-red-500/10');
+
+                item.className = `flex items-center justify-between p-3.5 rounded-xl border ${borderClass} transition-all`;
+                item.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        ${rankBadge}
+                        <div>
+                            <div class="font-bold text-sm text-slate-100 flex items-center gap-1.5">
+                                ${record.name}
+                                <span class="px-1.5 py-0.5 rounded text-[8px] font-bold ${diffColor}">${diffTag}</span>
+                            </div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">Akurasi: ${record.accuracy}% • ${record.date}</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-extrabold text-lg text-indigo-400 font-mono">${record.score}</div>
+                    </div>
+                `;
+                
+                listContainer.appendChild(item);
+            });
+        }
+
+        // Menghapus Seluruh Isi Leaderboard Lokal
+        function clearLeaderboard() {
+            if (confirm("Apakah Anda yakin ingin menghapus semua rekor skor untuk mode ini?")) {
+                const key = `vrmetica_leaderboard_${GameState.leaderboardActiveTab}`;
+                localStorage.removeItem(key);
+                AudioEngine.playClick();
+                renderLeaderboardList();
+            }
+        }
+
+        /**********************************************************
+         * STRAP ON LOAD / ENTRY POINT
+         **********************************************************/
+        window.onload = function() {
+            // Pasang konfigurasi default pada menu utama
+            selectOperation('add');
+            selectDifficulty('easy');
+            selectGameMode('time');
+        };
+    </script>
+</body>
+</html>
